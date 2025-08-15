@@ -8,14 +8,14 @@ const Gallery = () => {
 
   const galleryImages = [
     {
-      src: "./public/karan.jpeg",
+      src: "/karan.jpeg",
       alt: "Snake Plant Collection",
       category: "indoor",
       title: "Snake Plant",
       description: "Perfect air-purifying plant for beginners"
     },
     {
-      src: "https://imag", 
+      src: "/karan.jpeg", 
       alt: "Colorful outdoor flowering plants",
       category: "outdoor",
       title: "Garden Flowers",
