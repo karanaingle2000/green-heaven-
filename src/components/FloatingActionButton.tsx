@@ -6,13 +6,15 @@ const FloatingActionButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showCallbackForm, setShowCallbackForm] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '' });
+  const [loading, setLoading] = useState(false);
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+  const toggleMenu = () => setIsOpen(!isOpen);
 
   const handleWhatsApp = () => {
-    window.open('https://wa.me/919022895592?text=Hello! I\'m interested in your plants', '_blank');
+    window.open(
+      'https://wa.me/919022895592?text=Hello! I\'m interested in your plants',
+      '_blank'
+    );
     setIsOpen(false);
   };
 
@@ -26,12 +28,37 @@ const FloatingActionButton = () => {
     setIsOpen(false);
   };
 
-  const submitCallbackForm = (e: React.FormEvent) => {
+  const submitCallbackForm = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Here you would typically send the callback request
-    alert(`Thank you ${formData.name}! We'll call you back at ${formData.phone} within 30 minutes.`);
-    setShowCallbackForm(false);
-    setFormData({ name: '', phone: '' });
+    setLoading(true);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: '1992a3a8-0c16-4242-91ad-6bc6d1e6280a', // replace with your W3Forms key
+          subject: 'New Callback Request - Green Heaven Nursery',
+          from_name: 'Green Heaven Website',
+          name: formData.name,
+          phone: formData.phone
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        alert(`Thank you ${formData.name}! We'll call you back at ${formData.phone} soon.`);
+        setShowCallbackForm(false);
+        setFormData({ name: '', phone: '' });
+      } else {
+        alert('Something went wrong. Please try again.');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Error submitting form. Please check your internet connection.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const actions = [
@@ -61,7 +88,7 @@ const FloatingActionButton = () => {
   return (
     <>
       <div className="fixed bottom-6 right-6 z-50">
-        {/* Action Buttons */}
+        {/* Floating Action Buttons */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -90,30 +117,22 @@ const FloatingActionButton = () => {
           )}
         </AnimatePresence>
 
-        {/* Main FAB */}
+        {/* Main Floating Button */}
         <motion.button
           onClick={toggleMenu}
-          className={`relative w-14 h-14 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white rounded-full shadow-2xl transition-all duration-300 flex items-center justify-center overflow-hidden ${
+          className={`relative w-14 h-14 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white rounded-full shadow-2xl flex items-center justify-center overflow-hidden ${
             isOpen ? 'rotate-45' : ''
           }`}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           animate={{ rotate: isOpen ? 45 : 0 }}
         >
-          {/* Blooming flower animation */}
+          {/* Pulse animation */}
           <motion.div
             className="absolute inset-0 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full"
-            animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.7, 0, 0.7]
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
+            animate={{ scale: [1, 1.2, 1], opacity: [0.7, 0, 0.7] }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
           />
-          
           <motion.div
             animate={{ rotate: isOpen ? -45 : 0 }}
             transition={{ duration: 0.3 }}
@@ -162,7 +181,6 @@ const FloatingActionButton = () => {
                     required
                   />
                 </div>
-
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Phone Number
@@ -176,7 +194,6 @@ const FloatingActionButton = () => {
                     required
                   />
                 </div>
-
                 <div className="flex gap-3 pt-4">
                   <button
                     type="button"
@@ -187,9 +204,10 @@ const FloatingActionButton = () => {
                   </button>
                   <button
                     type="submit"
+                    disabled={loading}
                     className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:from-green-700 hover:to-emerald-700 transition-all"
                   >
-                    Request Call
+                    {loading ? 'Sending...' : 'Request Call'}
                   </button>
                 </div>
               </form>
