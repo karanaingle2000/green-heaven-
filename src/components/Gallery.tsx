@@ -22,7 +22,7 @@ const Gallery = () => {
       description: "Vibrant outdoor blooms for your garden"
     },
     {
-      src: "https://images.pexels.com/photos/4503624/pexels-photo-4503624.jpeg?auto=compress&cs=tinysrgb&w=800",
+      src: "/img1.jpg",
       alt: "Peace Lily with white blooms",
       category: "flowering",
       title: "Peace Lily",
